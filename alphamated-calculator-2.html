@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alphamated Roller Xpress - ROI Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --alphamated-blue: #1e3a8a;
+            --alphamated-light-blue: #3b82f6;
+            --alphamated-accent: #60a5fa;
+            --success: #059669;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-900: #111827;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        
+        .calculator-container {
+            background: white;
+            border-radius: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .header {
+            background: var(--alphamated-blue);
+            color: white;
+            padding: 60px 60px;
+            position: relative;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--alphamated-light-blue);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .logo {
+            font-family: 'Times New Roman', serif;
+            font-size: 42px;
+            font-weight: 400;
+            font-style: italic;
+            color: white;
+        }
+        
+        .product-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+        
+        .content {
+            padding: 60px;
+            background: var(--gray-50);
+        }
+        
+        .input-section {
+            background: white;
+            padding: 40px;
+            border-radius: 0;
+            margin-bottom: 40px;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--alphamated-blue);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--alphamated-blue);
+        }
+        
+        .form-group {
+            margin-bottom: 28px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--gray-900);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: 0;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            font-weight: 500;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--alphamated-blue);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        
+        .helper-text {
+            font-size: 12px;
+            color: var(--gray-700);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-calculate {
+            width: 100%;
+            padding: 18px;
+            background: var(--alphamated-blue);
+            color: white;
+            border: none;
+            border-radius: 0;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 20px;
+        }
+        
+        .btn-calculate:hover {
+            background: var(--alphamated-light-blue);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 0;
+            border-left: 4px solid var(--alphamated-blue);
+            border: 1px solid var(--gray-200);
+            border-left: 4px solid var(--alphamated-blue);
+        }
+        
+        .result-card.savings {
+            border-left-color: var(--success);
+        }
+        
+        .result-card.roi {
+            border-left-color: var(--alphamated-light-blue);
+        }
+        
+        .result-card.payback {
+            border-left-color: #f59e0b;
+        }
+        
+        .result-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+        }
+        
+        .result-value {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        
+        .result-subtext {
+            font-size: 12px;
+            color: var(--gray-700);
+            margin-top: 10px;
+            font-weight: 500;
+        }
+        
+        .breakdown-section {
+            background: white;
+            padding: 40px;
+            border-radius: 0;
+            margin-bottom: 24px;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .breakdown-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--alphamated-blue);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--alphamated-blue);
+        }
+        
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        .breakdown-item {
+            text-align: center;
+            padding: 24px;
+            background: var(--gray-50);
+            border-radius: 0;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .breakdown-period {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .breakdown-hours {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--alphamated-blue);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .breakdown-dollars {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+            letter-spacing: -0.5px;
+        }
+        
+        .three-year {
+            background: var(--alphamated-blue);
+            color: white;
+            padding: 40px;
+            border-radius: 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .three-year::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--alphamated-light-blue);
+        }
+        
+        .three-year h3 {
+            font-size: 20px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .three-year-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .three-year-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .three-year-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .three-year-value {
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        
+        .footer {
+            background: var(--gray-900);
+            color: white;
+            padding: 30px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .footer a {
+            color: var(--alphamated-accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 40px 30px;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .input-section,
+            .breakdown-section,
+            .three-year {
+                padding: 24px;
+            }
+            
+            .breakdown-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .three-year-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .footer {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo">Alphamated</div>
+            </div>
+            <div class="product-name">Roller Xpress</div>
+            <h1>Labor Savings Calculator</h1>
+            <p>See Your Labor Savings Instantly</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">Calculate Your Savings</h2>
+                
+                <div class="form-group">
+                    <label>Number of Machines Needed</label>
+                    <input type="number" id="numMachines" min="1" value="1" placeholder="1">
+                    <div class="helper-text">
+                        💡 Each machine can roll 1,000 silverware sets per day
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Your State</label>
+                    <select id="state">
+                        <option value="">Select your state...</option>
+                        <option value="7.25">Alabama - $7.25/hr</option>
+                        <option value="11.73">Alaska - $11.73/hr</option>
+                        <option value="14.35">Arizona - $14.35/hr</option>
+                        <option value="11.00">Arkansas - $11.00/hr</option>
+                        <option value="16.00">California - $16.00/hr</option>
+                        <option value="14.42">Colorado - $14.42/hr</option>
+                        <option value="15.69">Connecticut - $15.69/hr</option>
+                        <option value="13.25">Delaware - $13.25/hr</option>
+                        <option value="17.00">District of Columbia - $17.00/hr</option>
+                        <option value="12.00">Florida - $12.00/hr</option>
+                        <option value="7.25">Georgia - $7.25/hr</option>
+                        <option value="14.00">Hawaii - $14.00/hr</option>
+                        <option value="7.25">Idaho - $7.25/hr</option>
+                        <option value="14.00">Illinois - $14.00/hr</option>
+                        <option value="7.25">Indiana - $7.25/hr</option>
+                        <option value="7.25">Iowa - $7.25/hr</option>
+                        <option value="7.25">Kansas - $7.25/hr</option>
+                        <option value="7.25">Kentucky - $7.25/hr</option>
+                        <option value="7.25">Louisiana - $7.25/hr</option>
+                        <option value="14.15">Maine - $14.15/hr</option>
+                        <option value="15.00">Maryland - $15.00/hr</option>
+                        <option value="15.00">Massachusetts - $15.00/hr</option>
+                        <option value="10.33">Michigan - $10.33/hr</option>
+                        <option value="10.85">Minnesota - $10.85/hr</option>
+                        <option value="7.25">Mississippi - $7.25/hr</option>
+                        <option value="12.30">Missouri - $12.30/hr</option>
+                        <option value="10.30">Montana - $10.30/hr</option>
+                        <option value="12.00">Nebraska - $12.00/hr</option>
+                        <option value="12.00">Nevada - $12.00/hr</option>
+                        <option value="7.25">New Hampshire - $7.25/hr</option>
+                        <option value="15.13">New Jersey - $15.13/hr</option>
+                        <option value="12.00">New Mexico - $12.00/hr</option>
+                        <option value="15.00">New York - $15.00/hr</option>
+                        <option value="7.25">North Carolina - $7.25/hr</option>
+                        <option value="7.25">North Dakota - $7.25/hr</option>
+                        <option value="10.45">Ohio - $10.45/hr</option>
+                        <option value="7.25">Oklahoma - $7.25/hr</option>
+                        <option value="14.20">Oregon - $14.20/hr</option>
+                        <option value="7.25">Pennsylvania - $7.25/hr</option>
+                        <option value="14.00">Rhode Island - $14.00/hr</option>
+                        <option value="7.25">South Carolina - $7.25/hr</option>
+                        <option value="11.20">South Dakota - $11.20/hr</option>
+                        <option value="7.25">Tennessee - $7.25/hr</option>
+                        <option value="7.25">Texas - $7.25/hr</option>
+                        <option value="7.25">Utah - $7.25/hr</option>
+                        <option value="13.67">Vermont - $13.67/hr</option>
+                        <option value="12.41">Virginia - $12.41/hr</option>
+                        <option value="16.28">Washington - $16.28/hr</option>
+                        <option value="8.75">West Virginia - $8.75/hr</option>
+                        <option value="7.25">Wisconsin - $7.25/hr</option>
+                        <option value="7.25">Wyoming - $7.25/hr</option>
+                    </select>
+                </div>
+                
+                <button class="btn-calculate" onclick="calculate()">
+                    Calculate My Savings
+                </button>
+            </div>
+            
+            <div class="results" id="results">
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-label">Hours Saved Per Day</div>
+                        <div class="result-value" id="hoursPerDay">0</div>
+                        <div class="result-subtext">vs. manual rolling</div>
+                    </div>
+                    
+                    <div class="result-card savings">
+                        <div class="result-label">Net $ Saved Per Day</div>
+                        <div class="result-value" id="dollarsPerDay">$0</div>
+                        <div class="result-subtext">after machine costs</div>
+                    </div>
+                    
+                    <div class="result-card roi">
+                        <div class="result-label">Annual ROI</div>
+                        <div class="result-value" id="roi">0%</div>
+                        <div class="result-subtext">return on investment</div>
+                    </div>
+                    
+                    <div class="result-card" style="border-left-color: #f59e0b;">
+                        <div class="result-label">Payback Period</div>
+                        <div class="result-value" id="payback">0</div>
+                        <div class="result-subtext">months to break even</div>
+                    </div>
+                </div>
+                
+                <div class="breakdown-section">
+                    <h3 class="breakdown-title">Detailed Savings Breakdown</h3>
+                    <div class="breakdown-grid">
+                        <div class="breakdown-item">
+                            <div class="breakdown-period">Daily</div>
+                            <div class="breakdown-hours" id="dailyHours">0 hrs</div>
+                            <div class="breakdown-dollars" id="dailyDollars">$0</div>
+                        </div>
+                        
+                        <div class="breakdown-item">
+                            <div class="breakdown-period">Monthly</div>
+                            <div class="breakdown-hours" id="monthlyHours">0 hrs</div>
+                            <div class="breakdown-dollars" id="monthlyDollars">$0</div>
+                        </div>
+                        
+                        <div class="breakdown-item">
+                            <div class="breakdown-period">Yearly</div>
+                            <div class="breakdown-hours" id="yearlyHours">0 hrs</div>
+                            <div class="breakdown-dollars" id="yearlyDollars">$0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="three-year">
+                    <h3>3-Year Projection</h3>
+                    <div class="three-year-stats">
+                        <div class="three-year-stat">
+                            <div class="three-year-label">Total Hours Saved</div>
+                            <div class="three-year-value" id="threeYearHours">0</div>
+                        </div>
+                        
+                        <div class="three-year-stat">
+                            <div class="three-year-label">Total $ Saved</div>
+                            <div class="three-year-value" id="threeYearDollars">$0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div>© 2025 Alphamated LLC. All rights reserved.</div>
+            <div>
+                <a href="tel:440-382-4915">440-382-4915</a> | 
+                <a href="mailto:contact@alphamatedllc.com">contact@alphamatedllc.com</a> | 
+                <a href="https://alphamated.co" target="_blank">Alphamated.co</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+        }
+        
+        function formatCurrency(num) {
+            return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+        
+        function calculate() {
+            const numMachines = parseInt(document.getElementById('numMachines').value) || 1;
+            const minWage = parseFloat(document.getElementById('state').value);
+            
+            if (!minWage) {
+                alert('Please select your state to see accurate calculations');
+                return;
+            }
+            
+            // Constants
+            const setsPerDay = 1000 * numMachines; // 1000 sets per machine per day
+            const daysPerYear = 360;
+            const daysPerMonth = 30;
+            const machineCostPerYear = 30000 * numMachines;
+            
+            // Time calculations
+            const manualTimePerSet = 1 / 100; // 1 hour per 100 sets = 0.01 hours per set
+            const machineTimePerSet = 2 / 60 / 100; // 2 minutes to load 100 sets = 0.000333 hours per set
+            
+            const manualHoursPerDay = setsPerDay * manualTimePerSet;
+            const machineHoursPerDay = setsPerDay * machineTimePerSet;
+            const hoursSavedPerDay = manualHoursPerDay - machineHoursPerDay;
+            
+            // Monthly and yearly hours
+            const hoursSavedPerMonth = hoursSavedPerDay * daysPerMonth;
+            const hoursSavedPerYear = hoursSavedPerDay * daysPerYear;
+            
+            // Cost calculations
+            const annualLaborSavings = hoursSavedPerDay * minWage * daysPerYear;
+            const annualNetSavings = annualLaborSavings - machineCostPerYear;
+            
+            // ROI = Annual Labor Savings / Machine Cost
+            const roi = (annualLaborSavings / machineCostPerYear) * 100;
+            
+            // Payback Period = Machine Cost / Monthly Labor Savings
+            const monthlyLaborSavings = annualLaborSavings / 12;
+            const paybackMonths = machineCostPerYear / monthlyLaborSavings;
+            
+            // Daily/Monthly/Yearly net savings
+            const netSavingsPerDay = annualNetSavings / daysPerYear;
+            const netSavingsPerMonth = annualNetSavings / 12;
+            
+            // 3 year calculations
+            const threeYearHours = hoursSavedPerYear * 3;
+            const threeYearGrossSavings = annualLaborSavings * 3;
+            const threeYearMachineCost = machineCostPerYear * 3;
+            const threeYearNetSavings = threeYearGrossSavings - threeYearMachineCost;
+            
+            // Update UI with comma formatting everywhere
+            document.getElementById('hoursPerDay').textContent = formatNumber(hoursSavedPerDay);
+            document.getElementById('dollarsPerDay').textContent = formatCurrency(netSavingsPerDay);
+            document.getElementById('roi').textContent = formatNumber(roi) + '%';
+            document.getElementById('payback').textContent = formatNumber(paybackMonths);
+            
+            document.getElementById('dailyHours').textContent = formatNumber(hoursSavedPerDay) + ' hrs';
+            document.getElementById('dailyDollars').textContent = formatCurrency(netSavingsPerDay);
+            
+            document.getElementById('monthlyHours').textContent = formatNumber(hoursSavedPerMonth) + ' hrs';
+            document.getElementById('monthlyDollars').textContent = formatCurrency(netSavingsPerMonth);
+            
+            document.getElementById('yearlyHours').textContent = formatNumber(hoursSavedPerYear) + ' hrs';
+            document.getElementById('yearlyDollars').textContent = formatCurrency(annualNetSavings);
+            
+            document.getElementById('threeYearHours').textContent = formatNumber(threeYearHours) + ' hrs';
+            document.getElementById('threeYearDollars').textContent = formatCurrency(threeYearNetSavings);
+            
+            // Show results
+            document.getElementById('results').classList.add('active');
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
